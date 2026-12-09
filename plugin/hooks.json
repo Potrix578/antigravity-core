@@ -1,0 +1,11 @@
+{
+  "antigravity-core-snapshot": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bin\\agcore.exe snapshot",
+        "timeout": 5
+      }
+    ]
+  }
+}

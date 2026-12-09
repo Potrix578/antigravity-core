@@ -1,0 +1,48 @@
+[package]
+name = "antigravity-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Original Rust-based MCP optimization engine for Google Antigravity"
+
+[[bin]]
+name = "agcore"
+path = "src/main.rs"
+
+[lib]
+name = "antigravity_core"
+path = "src/lib.rs"
+
+[dependencies]
+aho-corasick = "1.1"
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+encoding_rs = "0.8"
+globset = "0.4"
+ignore = "0.4"
+parking_lot = "0.12"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "io-std", "io-util", "process", "net"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

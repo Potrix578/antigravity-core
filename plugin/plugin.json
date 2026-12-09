@@ -1,0 +1,8 @@
+{
+  "name": "antigravity-core",
+  "displayName": "ANTIGRAVITY CORE",
+  "version": "0.1.0",
+  "description": "Original Rust MCP optimization engine for Google Antigravity: concurrent/DAG batch execution, cached multi-query search, structural outlines, selective reading, and compact context-safe output without replacing native edits.",
+  "license": "MIT",
+  "keywords": ["antigravity", "mcp", "rust", "performance", "batch", "search", "outline"]
+}

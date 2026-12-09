@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "core": {
+      "command": "${PLUGIN_ROOT}/bin/agcore",
+      "args": ["mcp"],
+      "tools": {
+        "core_batch_exec": { "eager": true },
+        "core_search": { "eager": true },
+        "core_outline": { "eager": true },
+        "core_read_slices": { "eager": true }
+      }
+    }
+  }
+}
