@@ -19,8 +19,12 @@ ANTIGRAVITY CORE complements Antigravity's native tools without replacing native
 ## Guidelines
 
 1. **Direct eager calls & `toolSummary`**: When calling `core_*` under eager loading, include a short `toolSummary` and explicit `cwd`. Avoid `batch=1` MCP wrappers for single small reads or single short commands.
-2. **Preserve full diagnostic context**: When output is folded with `[Full output saved: <path>]`, inspect specific line ranges of the spill file with native `read_file` or `core_search`—never guess missing lines.
-3. **Subagent / Swarm fallback**: If MCP tools are not mounted in a subagent or swarm worker, run `agcore cli <search|outline|slice|exec>` directly.
+2. **Quota & context hygiene (without dropping useful context)**:
+   - Start broad `core_search` with `output_mode: "files_with_matches"` or `"count"` and use `enclosing_symbol: true` instead of large `context_lines`.
+   - Batch same-file edits into a single `edit_file(Edits=[...])` call; never re-read lines already in context unless the file changed.
+   - Past ~150k tokens (or after finishing a screenshot/UI phase), suggest `/compact` or a fresh session; in >150k sessions, delegate bulk image/screenshot checks to a subagent returning text-only findings.
+3. **Preserve full diagnostic context**: When output is folded with `[Full output saved: <path>]`, inspect specific line ranges of the spill file with native `read_file` or `core_search`—never guess missing lines.
+4. **Subagent / Swarm fallback**: If MCP tools are not mounted in a subagent or swarm worker, run `agcore cli <search|outline|slice|exec>` directly.
 
 ## Quick Schemas (`ServerName: "antigravity-core_core"`)
 

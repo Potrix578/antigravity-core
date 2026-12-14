@@ -4,7 +4,7 @@ use antigravity_core::exec::{run_batch_exec, BatchExecRequest, BatchOutputMode, 
 use antigravity_core::fs::PathFence;
 use antigravity_core::install::{install_plugin, uninstall_plugin, InstallOptions};
 use antigravity_core::mcp::{McpConfig, McpServer, SchemaCompat, ALL_TOOL_NAMES};
-use antigravity_core::metrics::MetricsLedger;
+use antigravity_core::metrics::{MetricEvent, MetricsLedger};
 use antigravity_core::output::SpillConfig;
 use antigravity_core::read::{run_outline, run_read_slices, OutlineMode, OutlineRequest, ReadSlicesRequest};
 use antigravity_core::search::{run_batch_search, SearchOutputMode, SearchQuery, SearchQueryType, SearchRequest};
@@ -506,6 +506,8 @@ async fn run_direct_cli(action: DirectCli) -> Result<()> {
     let fence = PathFence::unrestricted();
     let cache = WorkspaceCache::from_env();
     let spill = SpillConfig::default();
+    let metrics = MetricsLedger::from_env(false);
+    let started = std::time::Instant::now();
 
     match action {
         DirectCli::Search {
@@ -594,6 +596,18 @@ async fn run_direct_cli(action: DirectCli) -> Result<()> {
                 &spill,
             )
             .await?;
+            metrics.record(&MetricEvent {
+                ts: chrono::Utc::now().to_rfc3339(),
+                tool: "core_search".to_string(),
+                logical_ops: res.query_count,
+                duration_ms: started.elapsed().as_millis() as u64,
+                raw_bytes: res.raw_bytes,
+                returned_bytes: res.final_bytes,
+                spilled: res.spill_path.is_some(),
+                cache_hits: res.cache_hits,
+                cache_misses: res.cache_misses,
+                ok: true,
+            });
             println!("{}", res.text);
         }
         DirectCli::Outline {
@@ -616,6 +630,18 @@ async fn run_direct_cli(action: DirectCli) -> Result<()> {
                 &cache,
                 &spill,
             )?;
+            metrics.record(&MetricEvent {
+                ts: chrono::Utc::now().to_rfc3339(),
+                tool: "core_outline".to_string(),
+                logical_ops: res.file_count,
+                duration_ms: started.elapsed().as_millis() as u64,
+                raw_bytes: res.raw_bytes,
+                returned_bytes: res.final_bytes,
+                spilled: res.spill_path.is_some(),
+                cache_hits: 0,
+                cache_misses: 0,
+                ok: true,
+            });
             println!("{}", res.text);
         }
         DirectCli::Slice { cwd, symbol, range } => {
@@ -630,6 +656,18 @@ async fn run_direct_cli(action: DirectCli) -> Result<()> {
                 &cache,
                 &spill,
             )?;
+            metrics.record(&MetricEvent {
+                ts: chrono::Utc::now().to_rfc3339(),
+                tool: "core_read_slices".to_string(),
+                logical_ops: res.slice_count.max(1),
+                duration_ms: started.elapsed().as_millis() as u64,
+                raw_bytes: res.raw_bytes,
+                returned_bytes: res.final_bytes,
+                spilled: res.spill_path.is_some(),
+                cache_hits: 0,
+                cache_misses: 0,
+                ok: true,
+            });
             println!("{}", res.text);
         }
         DirectCli::Exec {
@@ -665,6 +703,18 @@ async fn run_direct_cli(action: DirectCli) -> Result<()> {
                 &spill,
             )
             .await?;
+            metrics.record(&MetricEvent {
+                ts: chrono::Utc::now().to_rfc3339(),
+                tool: "core_batch_exec".to_string(),
+                logical_ops: res.job_count,
+                duration_ms: started.elapsed().as_millis() as u64,
+                raw_bytes: res.raw_bytes,
+                returned_bytes: res.final_bytes,
+                spilled: res.spill_path.is_some(),
+                cache_hits: 0,
+                cache_misses: 0,
+                ok: res.failed == 0,
+            });
             println!("{}", res.text);
         }
     }
